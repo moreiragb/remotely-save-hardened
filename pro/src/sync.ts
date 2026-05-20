@@ -1,5 +1,5 @@
 // biome-ignore lint/suspicious/noShadowRestrictedNames: <explanation>
-import AggregateError from "aggregate-error";
+import AggregateError from "../../src/aggregateError";
 import PQueue from "p-queue";
 import XRegExp from "xregexp";
 import type {

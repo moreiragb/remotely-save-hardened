@@ -86,12 +86,27 @@ export const mkdirpInVault = async (thePath: string, vault: Vault) => {
  * https://stackoverflow.com/questions/8609289
  * @param b Buffer
  * @returns ArrayBuffer
- */
+
 export const bufferToArrayBuffer = (
   b: Buffer | Uint8Array | ArrayBufferView
 ) => {
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 };
+ */
+
+/**
+ * 20260520 fix by moreiragb
+*/
+
+export const bufferToArrayBuffer = (
+  b: Buffer | Uint8Array | ArrayBufferView
+): ArrayBuffer => {
+  const view = new Uint8Array(b.buffer, b.byteOffset, b.byteLength);
+  const arrayBuffer = new ArrayBuffer(view.byteLength);
+  new Uint8Array(arrayBuffer).set(view);
+  return arrayBuffer;
+};
+
 
 /**
  * Simple func.

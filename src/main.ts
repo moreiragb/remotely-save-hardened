@@ -1,5 +1,5 @@
 // biome-ignore lint/suspicious/noShadowRestrictedNames: <explanation>
-import AggregateError from "aggregate-error";
+import AggregateError from "./aggregateError";
 import cloneDeep from "lodash/cloneDeep";
 import throttle from "lodash/throttle";
 import { FileText, RefreshCcw, RotateCcw, createElement } from "lucide";
@@ -397,7 +397,11 @@ export default class RemotelySavePlugin extends Plugin {
       console.error(error);
       if (error instanceof AggregateError) {
         for (const e of error.errors) {
-          getNotice(s, e.message, 10 * 1000);
+	  getNotice(
+	    s,
+	    e instanceof Error ? e.message : String(e),
+	    10 * 1000
+	  );
         }
       } else {
         getNotice(s, error?.message ?? "error while sync", 10 * 1000);
