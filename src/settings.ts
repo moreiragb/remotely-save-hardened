@@ -68,6 +68,11 @@ import {
   stringToFragment,
 } from "./misc";
 import { DEFAULT_PROFILER_CONFIG } from "./profiler";
+import {
+  getWebdavPassword,
+  getWebdavUsername,
+  saveWebdavSecrets,
+} from "./secretStorage";
 
 class PasswordModal extends Modal {
   plugin: RemotelySavePlugin;
@@ -493,6 +498,7 @@ class DropboxAuthModal extends Modal {
                 () => self.plugin.saveSettings()
               );
               const client = getClient(
+								this.app,
                 this.plugin.settings,
                 this.app.vault.getName(),
                 () => this.plugin.saveSettings()
@@ -1130,7 +1136,8 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
         button.onClick(async () => {
           new Notice(t("settings_checkonnectivity_checking"));
           const client = getClient(
-            this.plugin.settings,
+						this.app,            
+						this.plugin.settings,
             this.app.vault.getName(),
             () => this.plugin.saveSettings()
           );
@@ -1199,6 +1206,7 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
         button.onClick(async () => {
           try {
             const client = getClient(
+							this.app,
               this.plugin.settings,
               this.app.vault.getName(),
               () => this.plugin.saveSettings()
@@ -1309,6 +1317,7 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
         button.onClick(async () => {
           new Notice(t("settings_checkonnectivity_checking"));
           const client = getClient(
+          	this.app,
             this.plugin.settings,
             this.app.vault.getName(),
             () => this.plugin.saveSettings()
@@ -1467,6 +1476,7 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
         button.onClick(async () => {
           new Notice(t("settings_checkonnectivity_checking"));
           const client = getClient(
+          	this.app,
             this.plugin.settings,
             this.app.vault.getName(),
             () => this.plugin.saveSettings()
@@ -1553,20 +1563,28 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
         wrapTextWithPasswordHide(text);
         text
           .setPlaceholder("")
-          .setValue(this.plugin.settings.webdav.username)
-          .onChange(async (value) => {
-            this.plugin.settings.webdav.username = value.trim();
-            // deprecate auto on 20240116, force to manual_1
-            if (
-              this.plugin.settings.webdav.depth === "auto" ||
-              this.plugin.settings.webdav.depth === "auto_1" ||
-              this.plugin.settings.webdav.depth === "auto_infinity" ||
-              this.plugin.settings.webdav.depth === "auto_unknown"
-            ) {
-              this.plugin.settings.webdav.depth = "manual_1";
-            }
-            await this.plugin.saveSettings();
-          });
+					.setValue(getWebdavUsername(this.plugin.app))
+					.onChange(async (value) => {
+						saveWebdavSecrets(
+							this.plugin.app,
+							value.trim(),
+							getWebdavPassword(this.plugin.app)
+						);
+
+						this.plugin.settings.webdav.username = "";
+
+						// deprecate auto on 20240116, force to manual_1
+						if (
+							this.plugin.settings.webdav.depth === "auto" ||
+							this.plugin.settings.webdav.depth === "auto_1" ||
+							this.plugin.settings.webdav.depth === "auto_infinity" ||
+							this.plugin.settings.webdav.depth === "auto_unknown"
+						) {
+							this.plugin.settings.webdav.depth = "manual_1";
+						}
+
+						await this.plugin.saveSettings();
+					});	
       });
 
     new Setting(webdavDiv)
@@ -1576,20 +1594,28 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
         wrapTextWithPasswordHide(text);
         text
           .setPlaceholder("")
-          .setValue(this.plugin.settings.webdav.password)
-          .onChange(async (value) => {
-            this.plugin.settings.webdav.password = value.trim();
-            // deprecate auto on 20240116, force to manual_1
-            if (
-              this.plugin.settings.webdav.depth === "auto" ||
-              this.plugin.settings.webdav.depth === "auto_1" ||
-              this.plugin.settings.webdav.depth === "auto_infinity" ||
-              this.plugin.settings.webdav.depth === "auto_unknown"
-            ) {
-              this.plugin.settings.webdav.depth = "manual_1";
-            }
-            await this.plugin.saveSettings();
-          });
+					.setValue(getWebdavPassword(this.plugin.app))
+					.onChange(async (value) => {
+						saveWebdavSecrets(
+							this.plugin.app,
+							getWebdavUsername(this.plugin.app),
+							value.trim()
+						);
+
+						this.plugin.settings.webdav.password = "";
+
+						// deprecate auto on 20240116, force to manual_1
+						if (
+							this.plugin.settings.webdav.depth === "auto" ||
+							this.plugin.settings.webdav.depth === "auto_1" ||
+							this.plugin.settings.webdav.depth === "auto_infinity" ||
+							this.plugin.settings.webdav.depth === "auto_unknown"
+						) {
+							this.plugin.settings.webdav.depth = "manual_1";
+						}
+
+						await this.plugin.saveSettings();
+					});
       });
 
     new Setting(webdavDiv)
@@ -1692,6 +1718,7 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
         button.onClick(async () => {
           new Notice(t("settings_checkonnectivity_checking"));
           const client = getClient(
+          	this.app,
             this.plugin.settings,
             this.app.vault.getName(),
             () => this.plugin.saveSettings()
@@ -1821,6 +1848,7 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
         button.onClick(async () => {
           new Notice(t("settings_checkonnectivity_checking"));
           const client = getClient(
+          	this.app,
             this.plugin.settings,
             this.app.vault.getName(),
             () => this.plugin.saveSettings()

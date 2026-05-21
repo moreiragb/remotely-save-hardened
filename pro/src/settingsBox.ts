@@ -343,7 +343,7 @@ export const generateBoxSettingsPart = (
       button.setButtonText(t("settings_checkonnectivity_button"));
       button.onClick(async () => {
         new Notice(t("settings_checkonnectivity_checking"));
-        const client = getClient(plugin.settings, app.vault.getName(), () =>
+        const client = getClient(app, plugin.settings, app.vault.getName(), () =>
           plugin.saveSettings()
         );
         const errors = { msg: "" };

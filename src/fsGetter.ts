@@ -1,3 +1,5 @@
+import type { App } from "obsidian";
+import { hydrateWebdavConfig } from "./secretStorage";
 import { FakeFsAzureBlobStorage } from "../pro/src/fsAzureBlobStorage";
 import { FakeFsBox } from "../pro/src/fsBox";
 import { FakeFsGoogleDrive } from "../pro/src/fsGoogleDrive";
@@ -17,7 +19,8 @@ import { FakeFsWebdis } from "./fsWebdis";
  * To avoid circular dependency, we need a new file here.
  */
 export function getClient(
-  settings: RemotelySavePluginSettings,
+	app: App,  
+	settings: RemotelySavePluginSettings,
   vaultName: string,
   saveUpdatedConfigFunc: () => Promise<any>
 ): FakeFs {
@@ -26,7 +29,7 @@ export function getClient(
       return new FakeFsS3(settings.s3);
     case "webdav":
       return new FakeFsWebdav(
-        settings.webdav,
+        hydrateWebdavConfig(app, settings.webdav),
         vaultName,
         saveUpdatedConfigFunc
       );

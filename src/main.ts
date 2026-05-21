@@ -1,4 +1,5 @@
 // biome-ignore lint/suspicious/noShadowRestrictedNames: <explanation>
+import { migrateLegacyWebdavSecrets } from "./secretStorage";
 import AggregateError from "./aggregateError";
 import cloneDeep from "lodash/cloneDeep";
 import throttle from "lodash/throttle";
@@ -250,7 +251,8 @@ export default class RemotelySavePlugin extends Plugin {
       this.settings.deleteToWhere ?? "system"
     );
     const fsRemote = getClient(
-      this.settings,
+			this.app,      
+			this.settings,
       this.app.vault.getName(),
       async () => await this.saveSettings()
     );
@@ -658,6 +660,7 @@ export default class RemotelySavePlugin extends Plugin {
           );
 
           const client = getClient(
+						this.app, 
             this.settings,
             this.app.vault.getName(),
             () => self.saveSettings()
@@ -749,6 +752,7 @@ export default class RemotelySavePlugin extends Plugin {
           );
 
           const client = getClient(
+						this.app, 
             this.settings,
             this.app.vault.getName(),
             () => self.saveSettings()
@@ -833,7 +837,8 @@ export default class RemotelySavePlugin extends Plugin {
           );
 
           const client = getClient(
-            this.settings,
+       			this.app, 
+						this.settings,
             this.app.vault.getName(),
             () => self.saveSettings()
           );
@@ -1377,6 +1382,9 @@ export default class RemotelySavePlugin extends Plugin {
       this.settings.onedrivefull = DEFAULT_ONEDRIVEFULL_CONFIG;
     }
 
+
+		// ====== WEBDAV block
+	
     if (this.settings.webdav.manualRecursive === undefined) {
       this.settings.webdav.manualRecursive = true;
     }
@@ -1397,7 +1405,16 @@ export default class RemotelySavePlugin extends Plugin {
     if (this.settings.webdav.customHeaders === undefined) {
       this.settings.webdav.customHeaders = "";
     }
-    if (this.settings.s3.partsConcurrency === undefined) {
+    
+		// Migrate legacy WebDAV credentials from data.json to Obsidian SecretStorage.
+		if (migrateLegacyWebdavSecrets(this.app, this.settings.webdav)) {
+			await this.saveSettings();
+		}
+
+		// ====== WEBDAV block end
+
+		
+		if (this.settings.s3.partsConcurrency === undefined) {
       this.settings.s3.partsConcurrency = 20;
     }
     if (this.settings.s3.forcePathStyle === undefined) {
